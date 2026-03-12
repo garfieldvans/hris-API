@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+// output   = "../generated/prisma"
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+ provider = "postgresql"
+ url      = env("DATABASE_URL")
+}
+
+model Department {
+  id        String     @id
+  name      String
+  employees Employee[]
+}
+
+model Position {
+  id        String     @id
+  title     String
+  employees Employee[]
+}
+
+model Employee {
+  id           String   @id
+  name         String
+  email        String   @unique
+  phone        String?
+  joinDate     DateTime
+  status       String
+
+  user User?
+
+  departmentId String?
+  positionId   String?
+
+  department   Department? @relation(fields: [departmentId], references: [id])
+  position     Position?   @relation(fields: [positionId], references: [id])
+}
+
+model User {
+  id         String   @id
+  email      String   @unique
+  password   String
+  roleId     String
+  employeeId String   @unique
+
+  role       Role     @relation(fields: [roleId], references: [id])
+  employee   Employee @relation(fields: [employeeId], references: [id])
+
+  createdAt  DateTime @default(now())
+}
+
+model Role {
+  id    String @id
+  name  String @unique
+
+  users User[]
+}
